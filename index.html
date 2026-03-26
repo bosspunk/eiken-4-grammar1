@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>英検4級 文法完全マスター</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            background-color: #fff5f7;
+            color: #4a4a4a;
+        }
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 15px rgba(255, 182, 193, 0.3);
+        }
+        .btn-pink {
+            background-color: #ffb7c5;
+            color: white;
+            transition: all 0.2s;
+        }
+        .btn-pink:hover {
+            background-color: #ff99ab;
+            transform: translateY(-2px);
+        }
+        .btn-outline {
+            border: 2px solid #ffb7c5;
+            color: #ff99ab;
+        }
+        .correct { color: #48bb78; font-weight: bold; }
+        .wrong { color: #f56565; font-weight: bold; }
+        .explanation-box {
+            background-color: #fff9fa;
+            border-left: 4px solid #ffb7c5;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div id="app" class="max-w-2xl mx-auto">
+        <header class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-pink-500 mb-2">✨ 英検4級 文法マスター ✨</h1>
+            <p class="text-gray-500 italic">全240問で基礎を完ぺきに！</p>
+        </header>
+
+        <div id="screen-container"></div>
+    </div>
+
+    <script>
+        // 問題データを定数として定義
+        const questionsData = {
+            1: [ // be動詞（現在・過去）
+                { q: "I ( ) so happy today!", a: "am", options: ["am", "is", "are", "was"], trans: "私は今日、とても幸せです。", hint: "todayは現在。主語がIなのでamを使います。" },
+                { q: "The birds ( ) on the roof now.", a: "are", options: ["is", "are", "was", "were"], trans: "今、鳥たちが屋根の上にいます。", hint: "birdsは複数形。now（今）なので現在形のareです。" },
+                { q: "It ( ) very sunny yesterday.", a: "was", options: ["is", "was", "are", "were"], trans: "昨日はとても晴れていました。", hint: "yesterdayは過去。天気のItにはwasを使います。" },
+                { q: "My keys ( ) on the table this morning.", a: "were", options: ["is", "are", "was", "were"], trans: "今朝、私の鍵はテーブルの上にありました。", hint: "keysは複数. 今朝の出来事は過去形wereを使います。" },
+                { q: "You ( ) a great tennis player then.", a: "were", options: ["are", "is", "was", "were"], trans: "当時、あなたは素晴らしいテニスプレーヤーでした。", hint: "then（当時）は過去。Youなのでwereです。" },
+                { q: "That tall building ( ) a hospital now.", a: "is", options: ["am", "is", "are", "were"], trans: "あの高い建物は、今は病院です。", hint: "単数の建物が主語。現在はisを使います。" },
+                { q: "Ken and I ( ) tired after the game yesterday.", a: "were", options: ["am", "was", "are", "were"], trans: "昨日、ケンと私は試合の後で疲れていました。", hint: "Ken and Iは「私たち」。過去なのでwereです。" },
+                { q: "These cookies ( ) delicious. Thank you!", a: "are", options: ["is", "are", "was", "were"], trans: "これらのクッキーはおいしいです。ありがとうございます。", hint: "cookiesは複数. 現在の感想なのでareを使います。" },
+                { q: "My grandfather ( ) a pilot many years ago.", a: "was", options: ["is", "was", "are", "were"], trans: "私の祖父はずっと前、パイロットでした。", hint: "過去の職業。祖父は単数なのでwasです。" },
+                { q: "The stars ( ) beautiful last night.", a: "were", options: ["is", "are", "was", "were"], trans: "昨夜、星がきれいでした。", hint: "starsは複数. 昨夜は過去なのでwereです。" },
+                { q: "I ( ) in the kitchen two minutes ago.", a: "was", options: ["am", "was", "are", "were"], trans: "私は2分前、台所にいました。", hint: "2分前は過去。Iの過去形はwasです。" },
+                { q: "Our school ( ) very old.", a: "is", options: ["am", "is", "are", "were"], trans: "私たちの学校はとても古いです。", hint: "学校は単数。現在の状態はisです。" },
+                { q: "The cat ( ) under the sofa now.", a: "is", options: ["is", "are", "was", "were"], trans: "今、その猫はソファの下にいます。", hint: "猫は単数. 現在はisを使います。" },
+                { q: "Your bags ( ) in the car yesterday.", a: "were", options: ["is", "are", "was", "were"], trans: "昨日、あなたのバッグは車の中にありました。", hint: "bagsは複数. 昨日は過去なのでwereです。" },
+                { q: "We ( ) very busy at school today.", a: "are", options: ["am", "is", "are", "was"], trans: "私たちは今日、学校でとても忙しいです。", hint: "Weは複数. 現在はareを使います。" },
+                { q: "The soup ( ) too hot to eat then.", a: "was", options: ["is", "was", "are", "were"], trans: "当時、そのスープは熱すぎて食べられませんでした。", hint: "スープは単数. thenは過去なのでwasです。" },
+                { q: "My parents ( ) at the store now.", a: "are", options: ["is", "was", "are", "were"], trans: "私の両親は今、店にいます。", hint: "parentsは複数. 現在はareです。" },
+                { q: "The sky ( ) orange this afternoon.", a: "was", options: ["is", "was", "are", "were"], trans: "今日の午後は空がオレンジ色でした。", hint: "午後の出来事を振り返る過去形wasです。" },
+                { q: "You ( ) late for the bus this morning.", a: "were", options: ["are", "is", "was", "were"], trans: "今朝、あなたはバスに遅れました。", hint: "今朝は過去. Youなのでwereです。" },
+                { q: "Everything ( ) fine today.", a: "is", options: ["am", "is", "are", "were"], trans: "今日はすべて順調です。", hint: "Everythingは単数扱い。現在はisです。" },
+                { q: "Those flowers ( ) blue last month.", a: "were", options: ["is", "are", "was", "were"], trans: "先月、それらの花は青色でした。", hint: "flowersは複数. 過去なのでwereです。" },
+                { q: "I ( ) a member of the choir last year.", a: "was", options: ["am", "is", "was", "were"], trans: "昨年、私は合唱部員でした。", hint: "昨年は過去. Iなのでwasです。" },
+                { q: "The movie ( ) very exciting.", a: "is", options: ["am", "is", "are", "was"], trans: "その映画はとてもわくわくします。", hint: "映画は単数。現在の紹介はisです。" },
+                { q: "Her cats ( ) very small two years ago.", a: "were", options: ["is", "was", "are", "were"], trans: "2年前、彼女の猫たちはとても小さかったです。", hint: "catsは複数. 過去なのでwereです。" },
+                { q: "That boy ( ) my new classmate.", a: "is", options: ["am", "is", "are", "was"], trans: "あの男の子は私の新しい同級生です。", hint: "主語は単数。現在はisです。" },
+                { q: "We ( ) in Kyoto last weekend.", a: "were", options: ["are", "is", "was", "were"], trans: "先週末、私たちは京都にいました。", hint: "先週末は過去. Weなのでwereです。" },
+                { q: "My phone ( ) on the bed now.", a: "is", options: ["is", "are", "was", "were"], trans: "今、私の電話はベッドの上にあります。", hint: "電話は単数。現在はisです。" },
+                { q: "The test ( ) very difficult yesterday.", a: "was", options: ["is", "was", "are", "were"], trans: "昨日のテストはとても難しかったです。", hint: "テストは単数。過去なのでwasです。" },
+                { q: "You and Tom ( ) good friends.", a: "are", options: ["is", "am", "are", "was"], trans: "あなたとトムは良い友達です。", hint: "2人（複数）なのでareを使います。" },
+                { q: "The water ( ) cold five minutes ago.", a: "was", options: ["is", "are", "was", "were"], trans: "5分前、水は冷たかったです。", hint: "5分前は過去。水は単数扱いなのでwasです。" }
+            ],
+            2: [ // be動詞の疑問・否定
+                { q: "( ) you tired after school?", a: "Are", options: ["Am", "Is", "Are", "Were"], trans: "放課後、あなたは疲れていますか。", hint: "Youに対する現在の疑問文はAreです。" },
+                { q: "She ( ) not in the library yesterday.", a: "was", options: ["am", "is", "was", "were"], trans: "昨日、彼女は図書館にいませんでした。", hint: "過去の否定. Sheなのでwas notです。" },
+                { q: "( ) it snowy in Hokkaido last winter?", a: "Was", options: ["Is", "Was", "Are", "Were"], trans: "去年の冬、北海道は雪でしたか。", hint: "去年の冬は過去. ItなのでWasです。" },
+                { q: "My brothers ( ) not at home now.", a: "are", options: ["is", "was", "are", "were"], trans: "今、私の兄弟たちは家にいません。", hint: "brothers（複数）の現在の否定はare notです。" },
+                { q: "( ) your bag on the desk this morning?", a: "Was", options: ["Is", "Was", "Are", "Were"], trans: "今朝、あなたのバッグは机の上にありましたか。", hint: "今朝は過去. bag（単数）なのでWasです。" },
+                { q: "I ( ) not sleepy during class today.", a: "was", options: ["am", "is", "was", "were"], trans: "今日、私は授業中眠くありませんでした。", hint: "過去の特定の時間の話なのでwas notです。" },
+                { q: "( ) the children in the park now?", a: "Are", options: ["Is", "Are", "Was", "Were"], trans: "今、子供たちは公園にいますか。", hint: "childrenは複数. 現在はAreです。" },
+                { q: "The windows ( ) not open last night.", a: "were", options: ["is", "was", "are", "were"], trans: "昨夜、窓は開いていませんでした。", hint: "windows（複数）の過去否定はwere notです。" },
+                { q: "( ) Ken a high school student?", a: "Is", options: ["Am", "Is", "Are", "Was"], trans: "ケンは高校生ですか。", hint: "ケン（単数）の現在はIsです。" },
+                { q: "We ( ) not late for the party.", a: "are", options: ["am", "is", "are", "were"], trans: "私たちはパーティーに遅れていません。", hint: "Weの現在の否定はare notです。" },
+                { q: "( ) those flowers beautiful last spring?", a: "Were", options: ["Is", "Was", "Are", "Were"], trans: "去年の春、それらの花はきれいでしたか。", hint: "flowers（複数）の過去疑問はWereです。" },
+                { q: "That cake ( ) not very sweet.", a: "is", options: ["am", "is", "are", "was"], trans: "あのケーキはあまり甘くありません。", hint: "cake（単数）の現在はis notです。" },
+                { q: "( ) I right about the question?", a: "Am", options: ["Am", "Is", "Are", "Was"], trans: "私はその質問について合っていますか。", hint: "Iの現在の疑問文はAm I...?です。" },
+                { q: "The milk ( ) not cold this morning.", a: "was", options: ["is", "was", "are", "were"], trans: "今朝、牛乳は冷たくありませんでした。", hint: "今朝は過去. 牛乳は単数扱いなのでwas notです。" },
+                { q: "( ) your parents from Tokyo?", a: "Are", options: ["Is", "Are", "Was", "Were"], trans: "あなたのご両親は東京出身ですか。", hint: "parents（複数）の現在はAreです。" },
+                { q: "The computer ( ) not new.", a: "is", options: ["am", "is", "are", "was"], trans: "このコンピューターは新しくありません。", hint: "単数の現在はis notです。" },
+                { q: "( ) you in the supermarket ten minutes ago?", a: "Were", options: ["Are", "Was", "Were", "Is"], trans: "10分前、あなたはスーパーマーケットにいましたか。", hint: "10分前は過去. YouなのでWereです。" },
+                { q: "My shoes ( ) not dirty after the game.", a: "were", options: ["is", "was", "are", "were"], trans: "試合の後、私の靴は汚れていませんでした。", hint: "shoes（複数）の過去否定はwere notです。" },
+                { q: "( ) the movie exciting yesterday?", a: "Was", options: ["Is", "Was", "Are", "Were"], trans: "昨日、その映画はわくわくするものでしたか。", hint: "映画（単数）の過去疑問はWasです。" },
+                { q: "The sky ( ) not blue today.", a: "is", options: ["am", "is", "are", "was"], trans: "今日、空は青くありません。", hint: "現在の否定はis notです。" },
+                { q: "( ) you free next Sunday?", a: "Are", options: ["Am", "Is", "Are", "Were"], trans: "次の日曜日、あなたは暇ですか。", hint: "未来の予定を聞く現在のbe動詞はAreです。" },
+                { q: "The soup ( ) not hot. I'm sorry.", a: "is", options: ["am", "is", "are", "was"], trans: "スープが熱くありません。すみません。", hint: "現在の否定. is notです。" },
+                { q: "( ) that tall boy your brother?", a: "Is", options: ["Am", "Is", "Are", "Was"], trans: "あの背の高い男の子はあなたの弟ですか。", hint: "単数主語の現在はIsです。" },
+                { q: "I ( ) not at home last night.", a: "was", options: ["am", "is", "was", "were"], trans: "昨夜、私は家にいませんでした。", hint: "Iの過去否定はwas notです。" },
+                { q: "( ) the dog under the bed then?", a: "Was", options: ["Is", "Was", "Are", "Were"], trans: "当時、その犬はベッドの下にいましたか。", hint: "単数の過去疑問はWasです。" },
+                { q: "We ( ) not in the same club last year.", a: "were", options: ["are", "is", "was", "were"], trans: "昨年、私たちは同じクラブではありませんでした。", hint: "Weの過去否定はwere notです。" }
+            ],
+            3: [ // 一般動詞（現在・過去）
+                { q: "I ( ) my room every Sunday morning.", a: "clean", options: ["clean", "cleans", "cleaned", "cleaning"], trans: "私は毎週日曜日の朝に部屋を掃除します。", hint: "習慣を表す現在形。Iなので原形のcleanを使います。" },
+                { q: "She ( ) lunch for me yesterday.", a: "made", options: ["make", "makes", "made", "making"], trans: "昨日、彼女は私のために昼食を作ってくれました。", hint: "yesterdayは過去。makeの過去形madeを使います。" },
+                { q: "My brother ( ) soccer with his friends every day.", a: "plays", options: ["play", "plays", "played", "playing"], trans: "弟は毎日、友達とサッカーをします。", hint: "3人称単数の習慣。playsを使います。" },
+                { q: "We ( ) a movie at the theater last night.", a: "watched", options: ["watch", "watches", "watched", "watching"], trans: "昨夜、私たちは映画館で映画を見ました。", hint: "昨夜は過去。watchedを使います。" },
+                { q: "They ( ) to school by bus usually.", a: "go", options: ["go", "goes", "went", "going"], trans: "彼らはふだん、バスで学校へ行きます。", hint: "複数主語の習慣。原形のgoです。" },
+                { q: "He ( ) his dog in the park every evening.", a: "walks", options: ["walk", "walks", "walked", "walking"], trans: "彼は毎晩、公園で犬を散歩させます。", hint: "3人称単数の習慣。walksを使います。" },
+                { q: "The students ( ) English very hard yesterday.", a: "studied", options: ["study", "studies", "studied", "studying"], trans: "昨日、生徒たちは一生懸命英語を勉強しました。", hint: "昨日sは過去. studyの過去形studiedです。" },
+                { q: "My cat ( ) in the kitchen usually.", a: "sleeps", options: ["sleep", "sleeps", "slept", "sleeping"], trans: "私の猫はふだん、台所で寝ています。", hint: "単数主語の習慣。sleepsを使います。" },
+                { q: "I ( ) my grandmother in Osaka last weekend.", a: "visited", options: ["visit", "visits", "visited", "visiting"], trans: "先週末、私は大阪の祖母を訪ねました。", hint: "先週末は過去. visitedを使います。" },
+                { q: "The boys ( ) basketball in the park yesterday.", a: "played", options: ["play", "plays", "played", "playing"], trans: "昨日、男の子たちは公園でバスケットボールをしました。", hint: "昨日は過去. playedを使います。" },
+                { q: "You ( ) a beautiful picture this morning.", a: "painted", options: ["paint", "paints", "painted", "painting"], trans: "今朝、あなたは美しい絵を描きました。", hint: "今朝は過去. paintedを使います。" },
+                { q: "She ( ) the piano for an hour yesterday.", a: "practiced", options: ["practice", "practices", "practiced", "practicing"], trans: "昨日、彼女は1時間ピアノを練習しました。", hint: "昨日は過去. practicedを使います。" },
+                { q: "My mother ( ) flowers in the garden every spring.", a: "plants", options: ["plant", "plants", "planted", "planting"], trans: "私の母は毎春、庭に花を植えます。", hint: "3人称単数の習慣。plantsを使います。" },
+                { q: "We ( ) a long letter to our teacher last night.", a: "wrote", options: ["write", "writes", "wrote", "writing"], trans: "昨夜、私たちは先生に長い手紙を書きました。", hint: "昨夜は過去. writeの過去形wroteを使います。" },
+                { q: "The girl ( ) the tree ten minutes ago.", a: "climbed", options: ["climb", "climbs", "climbed", "climbing"], trans: "10分前、その女の子は木に登りました。", hint: "10分前は過去. climbedを使います。" },
+                { q: "He ( ) his teeth after breakfast every day.", a: "brushes", options: ["brush", "brushes", "brushed", "brushing"], trans: "彼は毎日、朝食の後に歯を磨きます。", hint: "3人称単数の習慣。brushesを使います。" },
+                { q: "They ( ) some songs at the party last Friday.", a: "sang", options: ["sing", "sings", "sang", "singing"], trans: "先週の金曜日、彼らはパーティーで歌を歌いました。", hint: "過去. singの過去形sangを使います。" },
+                { q: "My father ( ) his car every Sunday morning.", a: "washes", options: ["wash", "washes", "washed", "washing"], trans: "私の父は毎週日曜日の朝、車を洗います。", hint: "3人称単数の習慣。washesを使います。" },
+                { q: "You ( ) very well at the dance show yesterday.", a: "danced", options: ["dance", "dances", "danced", "dancing"], trans: "昨日、あなたはダンスショーでとても上手に踊りました。", hint: "昨日は過去. dancedを使います。" },
+                { q: "It ( ) a lot in my town last month.", a: "rained", options: ["rain", "rains", "rained", "raining"], trans: "先月、私の町ではたくさん雨が降りました。", hint: "天候の過去. rainedを使います。" },
+                { q: "I ( ) an interesting book about space yesterday.", a: "read", options: ["read", "reads", "readed", "reading"], trans: "昨日、私は宇宙についての面白い本を読みました。", hint: "readの過去形は綴りが同じread（発音はレッド）です。" },
+                { q: "The student ( ) her homework before dinner usually.", a: "does", options: ["do", "does", "did", "doing"], trans: "その生徒はふだん、夕食の前に宿題をします。", hint: "3人称単数の習慣。doesを使います。" },
+                { q: "We ( ) many photos at the zoo last Sunday.", a: "took", options: ["take", "takes", "took", "taking"], trans: "先週の日曜日、私たちは動物園でたくさんの写真を撮りました。", hint: "過去. takeの過去形tookを使います。" },
+                { q: "He ( ) to the radio every night in his room.", a: "listens", options: ["listen", "listens", "listened", "listening"], trans: "彼は毎晩、自分の部屋でラジオを聴きます。", hint: "3人称単数の習慣。listensを使います。" },
+                { q: "My teacher ( ) to me in English yesterday.", a: "spoke", options: ["speak", "speaks", "spoke", "speaking"], trans: "昨日、先生は私に英語で話しました。", hint: "過去. speakの過去形spokeを使います。" },
+                { q: "They ( ) some oranges at the store today.", a: "bought", options: ["buy", "buys", "bought", "buying"], trans: "今日、彼らは店でオレンジを買いました。", hint: "すでに買ったので過去形boughtを使います。" },
+                { q: "The runner ( ) very fast in the race yesterday.", a: "ran", options: ["run", "runs", "ran", "running"], trans: "昨日、その走者はレースでとても速く走りました。", hint: "過去. runの過去形ranを使います。" },
+                { q: "I ( ) some milk in the kitchen this morning.", a: "drank", options: ["drink", "drinks", "drank", "drinking"], trans: "今朝、私は台所で牛乳を飲みました。", hint: "過去. drinkの過去形drankを使います。" },
+                { q: "She ( ) her new dress to the party last night.", a: "wore", options: ["wear", "wears", "wore", "wearing"], trans: "昨夜、彼女は新しいドレスを着てパーティーへ行きました。", hint: "過去. wearの過去形woreを使います。" },
+                { q: "We ( ) lunch under the big tree today.", a: "ate", options: ["eat", "eats", "ate", "eating"], trans: "今日、私たちは大きな木の下で昼食を食べました。", hint: "過去. eatの過去形ateを使います。" }
+            ],
+            4: [ // 不規則動詞の過去形
+                { q: "Ken ( ) to the library with his sister yesterday.", a: "went", options: ["go", "goes", "went", "going"], trans: "昨日、ケンは妹（姉）と一緒に図書館へ行きました。", hint: "goの過去形はwentです。" },
+                { q: "We ( ) delicious chocolate cake at the party.", a: "ate", options: ["eat", "eats", "ate", "eating"], trans: "私たちはパーティーでおいしいチョコケーキを食べました。", hint: "eatの過去形はateです。" },
+                { q: "I ( ) a new dictionary at the bookstore yesterday.", a: "bought", options: ["buy", "buys", "bought", "buying"], trans: "昨日、私は本屋で新しい辞書を買いました。", hint: "buyの過去形はboughtです。" },
+                { q: "She ( ) me a nice birthday present last week.", a: "gave", options: ["give", "gives", "gave", "giving"], trans: "先週、彼女は私に素敵な誕生日プレゼントをくれました。", hint: "giveの過去形はgaveです。" },
+                { q: "They ( ) to Japan from Australia three years ago.", a: "came", options: ["come", "comes", "came", "coming"], trans: "3年前、彼らはオーストラリアから日本へ来ました。", hint: "comeの過去形はcameです。" },
+                { q: "My father ( ) his old car to his friend.", a: "sold", options: ["sell", "sells", "sold", "selling"], trans: "私の父は古い車を友達に売りました。", hint: "sellの過去形はsoldです。" },
+                { q: "I ( ) a famous singer at the station this morning.", a: "saw", options: ["see", "sees", "saw", "seeing"], trans: "今朝、私は駅で有名な歌手を見ました。", hint: "seeの過去形はsawです。" },
+                { q: "We ( ) a popular song together in the room.", a: "sang", options: ["sing", "sings", "sang", "singing"], trans: "私たちは部屋で一緒に流行の歌を歌いました。", hint: "singの過去形はsangです。" },
+                { q: "He ( ) the window during the game this afternoon.", a: "broke", options: ["break", "breaks", "broke", "breaking"], trans: "今日の午後、彼は試合中に窓を割りました。", hint: "breakの過去形はbrokeです。" },
+                { q: "My sister ( ) a long letter to her friend in London.", a: "wrote", options: ["write", "writes", "wrote", "writing"], trans: "私の姉（妹）はロンドンの友達に長い手紙を書きました。", hint: "writeの過去形はwroteです。" },
+                { q: "I ( ) my umbrella in the classroom yesterday.", a: "left", options: ["leave", "leaves", "left", "leaving"], trans: "昨日、私は教室に傘を置き忘れました。", hint: "leaveの過去形はleftです。" },
+                { q: "The boys ( ) in the river last summer.", a: "swam", options: ["swim", "swims", "swam", "swimming"], trans: "去年の夏、男の子たちは川で泳ぎました。", hint: "swimの過去形はswamです。" },
+                { q: "We ( ) our homework in the library after school.", a: "did", options: ["do", "does", "did", "doing"], trans: "私たちは放課後、図書館で宿題をしました。", hint: "doの過去形はdidです。" },
+                { q: "She ( ) five kilometers in the park this morning.", a: "ran", options: ["run", "runs", "ran", "running"], trans: "今朝、彼女は公園を5キロ走りました。", hint: "runの過去形はranです。" },
+                { q: "I ( ) a loud noise outside last night.", a: "heard", options: ["hear", "hears", "heard", "hearing"], trans: "昨夜、私は外で大きな音を聞きました。", hint: "hearの過去形はheardです。" },
+                { q: "He ( ) his keys under the sofa yesterday.", a: "found", options: ["find", "finds", "found", "finding"], trans: "昨日、彼はソファの下で鍵を見つけました。", hint: "findの過去形はfoundです。" },
+                { q: "They ( ) the basketball game yesterday afternoon.", a: "won", options: ["win", "wins", "won", "winning"], trans: "昨日の午後、彼らはバスケットボールの試合に勝ちました。", hint: "winの過去形はwonです。" },
+                { q: "We ( ) some orange juice after the race.", a: "drank", options: ["drink", "drinks", "drank", "drinking"], trans: "私たちはレースの後でオレンジジュースを飲みました。", hint: "drinkの過去形はdrankです。" },
+                { q: "I ( ) a nice photo of the mountains last Sunday.", a: "took", options: ["take", "takes", "took", "taking"], trans: "先週の日曜日、私は山の素敵な写真を撮りました。", hint: "takeの過去形はtookです。" },
+                { q: "She ( ) a new kind of cake for us.", a: "made", options: ["make", "makes", "made", "making"], trans: "彼女は私たちのために新しい種類のケーキを作ってくれました。", hint: "makeの過去形はmadeです。" },
+                { q: "He ( ) English with the foreign teacher today.", a: "spoke", options: ["speak", "speaks", "spoke", "speaking"], trans: "今日、彼は外国人の先生と英語で話しました。", hint: "speakの過去形はspokeです。" },
+                { q: "We ( ) up very early this morning.", a: "got", options: ["get", "gets", "got", "getting"], trans: "今朝、私たちはとても早く起きました。", hint: "get upの過去形はgot upです。" },
+                { q: "I ( ) an email from my cousin in America.", a: "got", options: ["get", "gets", "got", "getting"], trans: "私はアメリカのいいとこからメールを受け取りました。", hint: "受け取るgetの過去形はgotです。" },
+                { q: "They ( ) the bus to the station last night.", a: "took", options: ["take", "takes", "took", "taking"], trans: "昨夜、彼らは駅までバスで行きました。", hint: "乗るtakeの過去形はtookです。" },
+                { q: "She ( ) to my house to study yesterday.", a: "came", options: ["come", "comes", "came", "coming"], trans: "昨日、彼女は勉強するために私の家に来ました。", hint: "comeの過去形はcameです。" },
+                { q: "He ( ) on the bench and read a book.", a: "sat", options: ["sit", "sits", "sat", "sitting"], trans: "彼はベンチに座って本を読みました。", hint: "sit의 過去形はsatです。" },
+                { q: "We ( ) many beautiful stars in the sky last night.", a: "saw", options: ["see", "sees", "saw", "seeing"], trans: "昨夜、私たちは空にたくさんの美しい星を見ました。", hint: "seeの過去形はsawです。" },
+                { q: "I ( ) a lot of money on these new shoes.", a: "spent", options: ["spend", "spends", "spent", "spending"], trans: "私はこれらの新しい靴にたくさんのお金を使いました。", hint: "spend（費やす）の過去形はspentです。" },
+                { q: "She ( ) how to cook Japanese food well.", a: "knew", options: ["know", "knows", "knew", "knowing"], trans: "彼女は日本食の上手な作り方を知っていました。", hint: "knowの過去形はknewです。" },
+                { q: "They ( ) the mountain clearly this morning.", a: "saw", options: ["see", "sees", "saw", "seeing"], trans: "今朝、彼らは山をはっきりと見ました。", hint: "seeの過去形はsawです。" }
+            ],
+            5: [ // 一般動詞の疑問・否定
+                { q: "I ( ) watch TV last night.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "am not"], trans: "昨夜、私はテレビを見ませんでした。", hint: "過去の一般動詞の否定文はdid not (didn't)を使います。" },
+                { q: "( ) you like Japanese food?", a: "Do", options: ["Do", "Does", "Did", "Are"], trans: "あなたは日本食が好きですか。", hint: "Youへの現在の疑問文はDoです。" },
+                { q: "She ( ) have a computer in her room.", a: "does not (doesn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "is not"], trans: "彼女は自分の部屋にコンピューターを持っていません。", hint: "3人称単数の現在の否定はdoes not (doesn't) です。" },
+                { q: "( ) Ken study English yesterday afternoon?", a: "Did", options: ["Do", "Does", "Did", "Was"], trans: "昨日の午後、ケンは英語を勉強しましたか。", hint: "過去の疑問文はDidで始めます。" },
+                { q: "We ( ) go to the park every day.", a: "do not (don't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "are not"], trans: "私たちは毎日、公園へ行きません。", hint: "習慣(every day)を表す現在の否定はdo not (don't) です。" },
+                { q: "( ) your sister play the violin?", a: "Does", options: ["Do", "Does", "Did", "Is"], trans: "あなたの妹（姉）はバイオリンを弾きますか。", hint: "単数主語への現在の疑問文はDoesです。" },
+                { q: "They ( ) play soccer last Sunday.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "were not"], trans: "先週の日曜日、彼らはサッカーをしませんでした。", hint: "過去の否定文はdid not (didn't)です。" },
+                { q: "( ) you visit your uncle last week?", a: "Did", options: ["Do", "Does", "Did", "Were"], trans: "先週、あなたは伯父（叔父）を訪ねましたか。", hint: "過去の疑問文なのでDidを使います。" },
+                { q: "My cat ( ) like water very much.", a: "does not (doesn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "is not"], trans: "私の猫はあまり水が好きではありません。", hint: "単数主語の現在の否定はdoes not (doesn't)です。" },
+                { q: "( ) your parents drink coffee every morning?", a: "Do", options: ["Do", "Does", "Did", "Are"], trans: "あなたのご両親は毎朝コーヒーを飲みますか。", hint: "複数主語の現在の疑問文はDoです。" },
+                { q: "I ( ) eat breakfast this morning.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "was not"], trans: "今朝、私は朝食を食べませんでした。", hint: "今朝の出来事は過去の扱い. 否定文はdid not (didn't)です。" },
+                { q: "( ) she use this computer every day?", a: "Does", options: ["Do", "Does", "Did", "Is"], trans: "彼女は毎日このコンピューターを使いますか。", hint: "3人称単数の現在の疑問文はDoesです。" },
+                { q: "The boys ( ) like that movie last night.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "were not"], trans: "昨夜、その男の子たちはその映画を好きではありませんでした。", hint: "過去の否定文なのでdid not (didn't)を使います。" },
+                { q: "( ) you and Ken go to school together?", a: "Do", options: ["Do", "Does", "Did", "Are"], trans: "あなたとケンは一緒に学校へ行きますか。", hint: "複数主語の現在はDoを使います。" },
+                { q: "My father ( ) cook on Sundays.", a: "does not (doesn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "is not"], trans: "私の父は日曜日に料理をしません。", hint: "3人称単数の現在の否定はdoes not (doesn't)です。" },
+                { q: "( ) they come to the party last night?", a: "Did", options: ["Do", "Does", "Did", "Were"], trans: "昨夜、彼らはパーティーに来ましたか。", hint: "過去の疑問文なのでDidを使います。" },
+                { q: "We ( ) want any milk now.", a: "do not (don't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "are not"], trans: "私たちは今、牛乳を欲しくありません。", hint: "現在の否定はdo not (don't)です。" },
+                { q: "( ) he watch TV before dinner?", a: "Does", options: ["Do", "Does", "Did", "Is"], trans: "彼は夕食の前にテレビを見ますか。", hint: "3人称単数の現在はDoesを使います。" },
+                { q: "It ( ) rain in Tokyo last night.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "was not"], trans: "昨夜、東京では雨が降りませんでした。", hint: "過去の否定文なのでdid not (didn't)です。" },
+                { q: "( ) your teacher speak Japanese well?", a: "Does", options: ["Do", "Does", "Did", "Is"], trans: "あなたの先生は上手に日本語を話しますか。", hint: "単数主語の現在の疑問文はDoesです。" },
+                { q: "I ( ) know his phone number.", a: "do not (don't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "am not"], trans: "私は彼の電話番号を知りません。", hint: "現在の状態（否定）はdo not (don't)です。" },
+                { q: "( ) those girls study in the library every day?", a: "Do", options: ["Do", "Does", "Did", "Are"], trans: "あの女の子たちは毎日図書館で勉強しますか。", hint: "複数主語の現在はDoを使います。" },
+                { q: "My sister ( ) play tennis usually.", a: "does not (doesn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "is not"], trans: "姉はふだん、テニスをしません。", hint: "習慣(usually)を表す現在の否定文. 単数なのでdoes not (doesn't)です。" },
+                { q: "( ) you have a good time yesterday?", a: "Did", options: ["Do", "Does", "Did", "Were"], trans: "昨日、あなたは楽しく過ごしましたか。", hint: "過去の疑問文なのでDidを使います。" },
+                { q: "The students ( ) understand the question then.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "were not"], trans: "その時、生徒たちはその質問を理解しませんでした。", hint: "過去(then)の否定文なのでdid not (didn't)を使います。" },
+                { q: "( ) Ken practice the piano every evening?", a: "Does", options: ["Do", "Does", "Did", "Is"], trans: "ケンは毎晩ピアノを練習しますか。", hint: "3人称単数の現在はDoesを使います。" },
+                { q: "We ( ) like the new song at first.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "were not"], trans: "最初、私たちはその新しい歌を好きではありませんでした。", hint: "過去(at first)の否定文なのでdid not (didn't)です。" },
+                { q: "（ ）she buy a new bag last weekend?", a: "Did", options: ["Do", "Does", "Did", "Was"], trans: "先週末、彼女は新しいバッグを買いましたか。", hint: "過去の疑問文なのでDidを使います。" },
+                { q: "I ( ) see him at the station this morning.", a: "did not (didn't)", options: ["do not (don't)", "does not (doesn't)", "did not (didn't)", "am not"], trans: "今朝、私は駅で彼を見ませんでした。", hint: "今朝の出来事(過去)の否定なのでdid not (didn't)です。" },
+                { q: "( ) your dog run fast in the park?", a: "Does", options: ["Do", "Does", "Did", "Is"], trans: "あなたの犬は公園で速く走りますか。", hint: "単数主語の現在の疑問文はDoesです。" }
+            ],
+            6: [ // 5W1H
+                { q: "( ) do you usually go to the library?", a: "When", options: ["When", "Who", "What", "Which"], trans: "あなたはふだん、いつ図書館へ行きますか。", hint: "時を聞くときはWhenを使います。" },
+                { q: "( ) is your English teacher?", a: "Who", options: ["Who", "What", "Where", "When"], trans: "あなたの英語の先生は誰ですか。", hint: "人を聞くときはWhoを使います。" },
+                { q: "( ) do you have for breakfast every morning?", a: "What", options: ["What", "Where", "Who", "When"], trans: "あなたは毎朝朝食に何を食べますか。", hint: "物事を聞くときはWhatを使います。" },
+                { q: "( ) is my blue pen? I can't find it.", a: "Where", options: ["Where", "When", "What", "Who"], trans: "私の青いペンはどこにありますか。見つけられません。", hint: "場所を聞くときはWhereを使います。" },
+                { q: "( ) do you go to school? By bus.", a: "How", options: ["How", "What", "Who", "Where"], trans: "あなたはどうやって学校へ行きますか。バスで行きます。", hint: "手段や方法を聞くときはHowを使います。", img: "bus" },
+                { q: "( ) do you like better, tea or coffee?", a: "Which", options: ["Which", "What", "Who", "Where"], trans: "紅茶とコーヒー、どちらが好きですか。", hint: "選択肢から選ぶときはWhichを使います。" },
+                { q: "( ) are you crying? Because I'm sad.", a: "Why", options: ["Why", "What", "Where", "When"], trans: "なぜ泣いているのですか。悲しいからです。", hint: "理由を聞くときはWhyを使います。" },
+                { q: "( ) old is your brother?", a: "How", options: ["How", "What", "Where", "When"], trans: "あなたの弟は何歳ですか。", hint: "年齢を聞くときはHow old...?を使います。" },
+                { q: "( ) time does the movie start?", a: "What", options: ["What", "How", "When", "Where"], trans: "映画は何時に始まりますか。", hint: "時刻を聞くときはWhat time...?を使います。" },
+                { q: "( ) many books do you have?", a: "How", options: ["How", "What", "Where", "Who"], trans: "あなたは本を何冊持っていますか。", hint: "数を聞くときはHow many...?を使います。" },
+                { q: "( ) bag is this? It's mine.", a: "Whose", options: ["Whose", "Who", "What", "Which"], trans: "これは誰のバッグですか。私のものです。", hint: "所有者を聞くときはWhoseを使います。" },
+                { q: "( ) is your birthday?", a: "When", options: ["When", "What", "Where", "Who"], trans: "あなたの誕生日はいつですか。", hint: "時を聞くときはWhenを使います。" },
+                { q: "( ) is the supermarket? Near the station.", a: "Where", options: ["Where", "What", "When", "How"], trans: "スーパーマーケットはどこですか。駅の近くです。", hint: "場所を聞くときはWhereを使います。" },
+                { q: "( ) made this delicious cake?", a: "Who", options: ["Who", "Whose", "What", "Which"], trans: "誰がこのおいしいケーキを作りましたか。", hint: "人を聞くときはWhoを使います。" },
+                { q: "( ) color do you like the best?", a: "What", options: ["What", "Who", "Where", "How"], trans: "何色が一番好きですか。", hint: "種類を聞くときはWhat color...?を使います。" },
+                { q: "( ) much is this cap? It's ten dollars.", a: "How", options: ["How", "What", "Which", "When"], trans: "この帽子はいくらですか。10ドルです。", hint: "値段を聞くときはHow much...?を使います。" },
+                { q: "( ) are you from? I'm from Canada.", a: "Where", options: ["Where", "When", "What", "How"], trans: "どこの出身ですか。カナダ出身です。", hint: "場所（出身地）を聞くのでWhereを使います。" },
+                { q: "( ) does Ken study so hard?", a: "Why", options: ["Why", "What", "Where", "When"], trans: "なぜケンはそんなに一生懸命勉強するのですか。", hint: "理由を聞くときはWhyを使います。" },
+                { q: "( ) did you do yesterday afternoon?", a: "What", options: ["What", "Who", "Where", "When"], trans: "昨日の午後、あなたは何をしましたか。", hint: "内容を聞くときはWhatを使います。" },
+                { q: "( ) is that tall man?", a: "Who", options: ["Who", "What", "Where", "When"], trans: "あの背の高い男の人は誰ですか。", hint: "人を聞くときはWhoを使います。" },
+                { q: "( ) long is this bridge?", a: "How", options: ["How", "What", "Where", "When"], trans: "この橋はどのくらいの長さですか。", hint: "長さを聞くときはHow long...?を使います。" },
+                { q: "( ) did you go last Sunday?", a: "Where", options: ["Where", "When", "What", "Who"], trans: "先週の日曜日、あなたはどこへ行きましたか。", hint: "場所を聞くときはWhereを使います。" },
+                { q: "( ) is your favorite singer?", a: "Who", options: ["Who", "What", "Where", "Whose"], trans: "あなたのお気に入りの歌手は誰ですか。", hint: "人を聞くときはWhoを使います。" },
+                { q: "( ) is the weather today? It's cloudy.", a: "How", options: ["How", "What", "Where", "When"], trans: "今日の天気はどうですか。曇りです。", hint: "状態（天気）を聞くときはHow is the weather?を使います。" },
+                { q: "( ) was the party last night? It was fun.", a: "How", options: ["How", "What", "Where", "Who"], trans: "昨夜のパーティーはどうでしたか。楽しかったです。", hint: "様子や感想を聞くときはHowを使います。" },
+                { q: "( ) cup is this? It's Ken's.", a: "Whose", options: ["Whose", "Who", "Which", "What"], trans: "これは誰のカップですか。ケンのものです。", hint: "所有者を聞くときはWhoseを使います。" },
+                { q: "( ) is your house, the red one or the white one?", a: "Which", options: ["Which", "What", "Where", "Who"], trans: "あなたの家はどちらですか、赤い方ですか、それとも白い方ですか。", hint: "選択を聞くときはWhichを使います。" },
+                { q: "( ) did you see at the park?", a: "Who", options: ["Who", "What", "Where", "When"], trans: "あなたは公園で誰に会いましたか。", hint: "人を聞くときはWhoを使います。" },
+                { q: "( ) often do you play the piano?", a: "How", options: ["How", "What", "When", "Where"], trans: "あなたはどのくらいの頻度でピアノを弾きますか。", hint: "頻度を聞くときはHow often...?を使います。" },
+                { q: "( ) did the game finish? At five.", a: "When", options: ["When", "Where", "What", "Who"], trans: "いつ試合は終わりましたか。5時です。", hint: "時を聞くときはWhenを使います。" }
+            ],
+            7: [ // 現在・過去進行形（肯定）
+                { q: "I ( ) my homework in my room now.", a: "am doing", options: ["am doing", "do", "doing", "does"], trans: "私は今、部屋で宿題をしています。", hint: "I + nowなので、現在進行形am doingを使います。" },
+                { q: "She ( ) the piano then.", a: "was playing", options: ["is playing", "play", "playing", "was playing"], trans: "その時、彼女はピアノを弾いていました。", hint: "She + then（当時）なので、過去進行形was playingを使います。" },
+                { q: "They ( ) soccer in the park now.", a: "are playing", options: ["are playing", "playing", "is playing", "plays"], trans: "彼らは今、公園でサッカーをしています。", hint: "They + nowなので、現在進行形are playingを使います。" },
+                { q: "My father ( ) his car at that time.", a: "was washing", options: ["is washing", "was washing", "washes", "wash"], trans: "その時、私の父は車を洗っていました。", hint: "単数主語 + at that time（その時）なので、過去進行形was washingです。" },
+                { q: "We ( ) lunch in the kitchen now.", a: "are having", options: ["are having", "having", "is having", "have"], trans: "私たちは今、台所で昼食を食べています。", hint: "We + nowなので、現在進行形are havingを使います。" },
+                { q: "The birds ( ) in the sky then.", a: "were flying", options: ["are flying", "fly", "were flying", "is flying"], trans: "当時、鳥たちが空を飛んでいました。", hint: "複数主語 + thenなので、過去進行形were flyingを使います。" },
+                { q: "Ken ( ) a book in the library now.", a: "is reading", options: ["is reading", "reads", "readings", "are reading"], trans: "今、ケンは図書館で本を読んでいます。", hint: "Ken + nowなので、現在進行形is readingを使います。" },
+                { q: "I ( ) a letter to my friend then.", a: "was writing", options: ["was writing", "write", "am writing", "writing"], trans: "その時、私は友達に手紙を書いていました。", hint: "I + thenなので、過去進行形was writingを使います。" },
+                { q: "The students ( ) English now.", a: "are studying", options: ["study", "are studying", "is studying", "studies"], trans: "今、生徒たちは英語を勉強しています。", hint: "複数主語 + nowなので、現在進行形are studyingを使います。" },
+                { q: "My mother ( ) dinner at seven yesterday.", a: "was cooking", options: ["is cooking", "was cooking", "cook", "cooks"], trans: "昨日、母は7時に夕食を作っていました。", hint: "単数主語 + 過去の特定の時間なので、過去進行形was cookingです。" },
+                { q: "You ( ) very fast now.", a: "are running", options: ["run", "are running", "runing", "is running"], trans: "今、あなたはとても速く走っています。", hint: "You + nowなので、現在進行形are runningを使います。" },
+                { q: "The cat ( ) under the table then.", a: "was sleeping", options: ["sleep", "is sleeping", "was sleeping", "sleeping"], trans: "その時、猫はテーブルの下で眠っていました。", hint: "単数主語 + thenなので、過去進行形was sleepingです。" },
+                { q: "We ( ) to the radio now.", a: "are listening", options: ["listen", "are listening", "is listening", "listens"], trans: "私たちは今、ラジオを聴いています。", hint: "We + nowなので、現在進行形are listeningです。" },
+                { q: "Those boys ( ) in the sea then.", a: "were swimming", options: ["were swimming", "are swimming", "swim", "swimming"], trans: "当時、あの男の子たちは海で泳いでいました。", hint: "複数主語 + thenなので、過去進行形were swimmingです。" },
+                { q: "I ( ) a song in the room now.", a: "am singing", options: ["am singing", "singing", "is singing", "sings"], trans: "私は今、部屋で歌を歌っています。", hint: "I + nowなので、現在進行形am singingです。" },
+                { q: "My sister ( ) her room at ten last night.", a: "was cleaning", options: ["is cleaning", "was cleaning", "clean", "cleans"], trans: "昨夜10時、姉（妹）は部屋を掃除していました。", hint: "単数主語 + 昨夜の特定の時間なので、過去進行形was cleaningです。" },
+                { q: "They ( ) some photos now.", a: "are taking", options: ["take", "are taking", "is taking", "taked"], trans: "彼らは今、写真を撮っています。", hint: "They + nowなので、現在進行形are takingです。" },
+                { q: "The dog ( ) in the garden then.", a: "was running", options: ["run", "is running", "was running", "runs"], trans: "当時、犬は庭を走っていました。", hint: "単数主語 + thenなので、過去進行形was runningです。" },
+                { q: "We ( ) very hard now.", a: "are working", options: ["work", "are working", "is working", "works"], trans: "私たちは今、一生懸命働いています。", hint: "We + nowなので、現在進行形are workingです。" },
+                { q: "You ( ) TV at that time yesterday.", a: "were watching", options: ["watching", "were watching", "are watching", "watch"], trans: "昨日その時、あなたはテレビを見ていました。", hint: "You + 過去の特定の時間なので、過去進行形were watchingです。" },
+                { q: "I ( ) some orange juice now.", a: "am drinking", options: ["am drinking", "drink", "drinking", "drinks"], trans: "私は今、オレンジジュースを飲んでいます。", hint: "I + nowなので、現在進行形am drinkingです。" },
+                { q: "The teacher ( ) to the students then.", a: "was speaking", options: ["speak", "is speaking", "was speaking", "speaks"], trans: "その時、先生は生徒たちに話していました。", hint: "単数主語 + thenなので、過去進行形was speakingです。" },
+                { q: "She ( ) a red dress now.", a: "is wearing", options: ["is wearing", "wears", "are wearing", "wear"], trans: "彼女は今、赤いドレスを着ています。", hint: "She + nowなので、現在進行形is wearingです。" },
+                { q: "They ( ) for the bus then.", a: "were waiting", options: ["waiting", "are waiting", "were waiting", "wait"], trans: "その時、彼らはバスを待っていました。", hint: "They + thenなので、過去進行形were waitingです。" },
+                { q: "It ( ) outside now.", a: "is raining", options: ["rain", "is raining", "rains", "are raining"], trans: "今、外は雨が降っています。", hint: "It + nowなので、現在進行形is rainingです。" },
+                { q: "We ( ) around the lake then.", a: "were walking", options: ["walk", "were walking", "are walking", "walks"], trans: "当時、私たちは湖の周りを歩いていました。", hint: "We + thenなので、過去進行形were walkingです。" },
+                { q: "I ( ) about the problem now.", a: "am thinking", options: ["am thinking", "think", "thinking", "thinks"], trans: "私は今、その問題について考えています。", hint: "I + nowなので、現在進行形am thinkingです。" },
+                { q: "Ken ( ) his bike then.", a: "was washing", options: ["wash", "is washing", "was washing", "washes"], trans: "その時、ケンは自転車を洗っていました。", hint: "単数主語 + thenなので、過去進行形was washingです。" },
+                { q: "They ( ) on the bench now.", a: "are sitting", options: ["are sitting", "siting", "is sitting", "sit"], trans: "彼らは今、ベンチに座っています。", hint: "They + nowなので、現在進行形are sittingです。" },
+                { q: "She ( ) her breakfast then.", a: "was eating", options: ["eat", "is eating", "was eating", "eating"], trans: "その時、彼女は朝食を食べていました。", hint: "She + thenなので、過去進行形was eatingです。" }
+            ],
+            8: [ // 進行形の疑問・否定
+                { q: "( ) you reading a book now?", a: "Are", options: ["Do", "Are", "Were", "Is"], trans: "あなたは今、本を読んでいますか。", hint: "now（今）の疑問文なので、現在のbe動詞Areを使います。" },
+                { q: "She ( ) not watching TV then.", a: "was", options: ["was", "is", "were", "did"], trans: "その時、彼女はテレビを見ていませんでした。", hint: "then（その時）は過去。Sheなのでwasを使います。" },
+                { q: "Is it ( ) in Tokyo now?", a: "raining", options: ["rain", "rains", "raining", "rained"], trans: "今、東京では雨が降っていますか。", hint: "進行形は「be動詞 + ing」です。rainにingをつけてrainingにします。" },
+                { q: "We ( ) not playing soccer then.", a: "were", options: ["are", "were", "was", "do"], trans: "当時、私たちはサッカーをしていませんでした。", hint: "thenは過去。Weなのでwereを選びます。" },
+                { q: "Are the children ( ) in the park now?", a: "running", options: ["run", "runs", "running", "runing"], trans: "今、子供たちは公園で走っていますか。", hint: "runのing形はnを重ねてrunningと書きます。" },
+                { q: "I ( ) not singing a song then.", a: "was", options: ["am", "was", "were", "is"], trans: "その時、私は歌を歌っていませんでした。", hint: "thenは過去。主語がIなのでwasを使います。" },
+                { q: "( ) you having lunch at that time?", a: "Were", options: ["Are", "Were", "Did", "Was"], trans: "その時、あなたは昼食を食べていましたか。", hint: "at that time（その時）は過去。YouなのでWereです。" },
+                { q: "They are not ( ) in the sea now.", a: "swimming", options: ["swim", "swimming", "swiming", "swams"], trans: "今、彼らは海で泳いでいません。", hint: "swimのing形はmを重ねてswimmingになります。" },
+                { q: "( ) your sister using the computer now?", a: "Is", options: ["Does", "Is", "Are", "Was"], trans: "今、あなたの妹（姉）はコンピューターを使っていますか。", hint: "now（現在）の疑問文。単数のsisterなのでIsを使います。" },
+                { q: "I was not ( ) to the radio then.", a: "listening", options: ["listen", "listens", "listening", "listened"], trans: "その時、私はラジオを聴いていませんでした。", hint: "進行形にするには動詞の原形にingをつけます。" },
+                { q: "( ) they taking photos in the garden now?", a: "Are", options: ["Do", "Are", "Were", "Is"], trans: "今、彼らは庭で写真を撮っていますか。", hint: "now（現在）の話。主語が複数(they)なのでAreを使います。" },
+                { q: "We are not ( ) our new shoes today.", a: "wearing", options: ["wear", "wears", "wearing", "weared"], trans: "今日、私たちは新しい靴を履いていません。", hint: "進行形「～している」はbe動詞 + ing形です。" },
+                { q: "( ) it snowing when you got up?", a: "Was", options: ["Is", "Was", "Did", "Were"], trans: "あなたが起きたとき、雪が降っていましたか。", hint: "got up（起きた）が過去なので、過去進行形のWasを使います。" },
+                { q: "The boys were not ( ) fast then.", a: "running", options: ["run", "runs", "running", "runing"], trans: "その時、男の子たちは速く走っていませんでした。", hint: "runのing形はnを重ねるルール（running）に注意しましょう。" },
+                { q: "( ) she writing a letter then?", a: "Was", options: ["Is", "Was", "Were", "Does"], trans: "その時、彼女は手紙を書いていましたか。", hint: "thenは過去。主語がSheなのでWasを使います。" },
+                { q: "I ( ) not cooking dinner now.", a: "am", options: ["am", "was", "is", "are"], trans: "私は今、夕食を作っていません。", hint: "nowは現在。Iのbe動詞はamを使います。" },
+                { q: "( ) you and Ken waiting for the bus then?", a: "Were", options: ["Are", "Were", "Was", "Did"], trans: "当時、あなたとケンはバスを待っていましたか。", hint: "thenは過去。主語が「あなたとケン」（複数）なのでWereです。" },
+                { q: "The sun ( ) not shining this morning.", a: "was", options: ["is", "was", "were", "does"], trans: "今朝、太陽は輝いていませんでした。", hint: "今朝の出来事は過去。sunは単数なのでwasを使います。" },
+                { q: "Are those students ( ) hard now?", a: "studying", options: ["study", "studies", "studying", "studied"], trans: "今、あの生徒たちは一生懸命勉強していますか。", hint: "studyにingをつけるときはyをそのままにしてstudyingとします。" },
+                { q: "He ( ) not washing his car then.", a: "was", options: ["is", "was", "were", "did"], trans: "その時、彼は車を洗っていませんでした。", hint: "thenは過去。単数のHeなのでwasを使います。" },
+                { q: "( ) I speaking too fast now?", a: "Am", options: ["Am", "Was", "Is", "Are"], trans: "今、私は話すのが速すぎますか。", hint: "nowは現在。主語がIの疑問文なのでAmを使います。" },
+                { q: "The birds ( ) not singing then.", a: "were", options: ["are", "were", "was", "is"], trans: "当時、鳥たちは鳴いていませんでした。", hint: "thenは過去。birds（複数）なのでwereを使います。" },
+                { q: "( ) your mother making a cake now?", a: "Is", options: ["Does", "Is", "Are", "Was"], trans: "今、あなたのお母さんはケーキを作っていますか。", hint: "nowは現在。単数のmotherなのでIsを使います。" },
+                { q: "We were not ( ) about the game then.", a: "thinking", options: ["think", "thinks", "thinking", "thought"], trans: "当時、私たちは試合のことは考えていませんでした。", hint: "進行形の否定文「be動詞 + not + ing形」の形です。" },
+                { q: "Is she ( ) her red hat now?", a: "wearing", options: ["wear", "wears", "wearing", "weared"], trans: "今、彼女は赤い帽子を被っていますか。", hint: "進行形にするためにwearをing形にします。" },
+                { q: "I ( ) not working yesterday afternoon.", a: "was", options: ["am", "was", "is", "did"], trans: "昨日の午後、私は働いていませんでした。", hint: "yesterday afternoonは過去。Iなのでwasを使います。" },
+                { q: "( ) they eating lunch in the park now?", a: "Are", options: ["Do", "Are", "Were", "Is"], trans: "今、彼らは公園で昼食を食べていますか。", hint: "nowは現在。主語がthey（複数）なのでAreを使います。" },
+                { q: "( ) Ken and Tom running then?", a: "Were", options: ["Are", "Were", "Was", "Did"], trans: "その時、ケンとトムは走っていましたか。", hint: "thenは過去。主語が2人（複数）なのでWereを使います。" },
+                { q: "She is not ( ) her homework now.", a: "doing", options: ["do", "does", "doing", "did"], trans: "彼女は今、宿題をしていません。", hint: "現在の進行形の否定。doをing形にします。" },
+                { q: "( ) it raining when you left home?", a: "Was", options: ["Is", "Was", "Were", "Does"], trans: "家を出たとき、雨が降っていましたか。", hint: "left（出た）が過去なので、過去進行形のWasを使います。" }
+            ]
+        };
+
+        const categories = [
+            { id: 1, name: "① be動詞（現在・過去）", detailDesc: "<b>am / is / are / was / were</b> の使い分けをマスターしましょう。<br>・主語が何か（単数か複数か）<br>・いつのことか（now / yesterdayなど）<br>この2点を確認するのが正解への近道です！" },
+            { id: 2, name: "② be動詞の疑問・否定", detailDesc: "<b>疑問文：</b> be動詞を主語の前に出します。<br><b>否定文：</b> be動詞のあとに not を置きます。<br>短縮形の <b>isn't / aren't / wasn't / weren't</b> もしっかり覚えましょう。" },
+            { id: 3, name: "③ 一般動詞（現在・過去）", detailDesc: "<b>現在形：</b> 主語が3人称単数（he, she, Kenなど）のときは動詞に <b>-s / -es</b> をつけます。<br><b>過去形：</b> 基本は <b>-ed</b> をつけますが、綴りの変化（study → studiedなど）に注意してください。" },
+            { id: 4, name: "④ 不規則動詞の過去形", detailDesc: "go → <b>went</b>, eat → <b>ate</b> のように、形がバラバラに変わる動詞です。<br>英検4級で特によく出る30個を厳選しました。繰り返し解いて、綴りまで完璧にしましょう！" },
+            { id: 5, name: "⑤ 一般動詞の疑問・否定", detailDesc: "<b>疑問文：</b> 文頭に <b>Do / Does / Did</b> を置きます。<br><b>否定文：</b> 動詞の前に <b>don't / doesn't / didn't</b> を置きます。<br>いずれの場合も、<b>あとの動詞は必ず「原形」</b>に戻るのが最大のポイントです！" },
+            { id: 6, name: "⑥ 5W1Hの疑問詞", detailDesc: "<b>Who</b>（誰）, <b>What</b>（何）, <b>Where</b>（どこ）, <b>When</b>（いつ）, <b>Why</b>（なぜ）, <b>How</b>（どうやって）を使い分けます。<br>答えの文（It's mine. / By bus. など）を見て判断しましょう。" },
+            { id: 7, name: "⑦ 現在・過去進行形（肯定）", detailDesc: "「～しているところ」を表す形です。<br><b>公式： be動詞 ＋ 動詞の -ing形</b><br>現在のことは <b>am/is/are</b>、過去のことは <b>was/were</b> を使います。be動詞を忘れないように注意！" },
+            { id: 8, name: "⑧ 進行形の疑問・否定", detailDesc: "進行形の応用です。<br><b>疑問文：</b> be動詞を前に出します（Are you -ing?）。<br><b>否定文：</b> be動詞のあとに not を入れます（I'm not -ing.）。<br>動詞の <b>-ing形（現在分詞）</b>が正しく作れるかも試されますよ！" }
+        ];
+
+        let state = {
+            currentScreen: 'home',
+            currentCategoryId: null,
+            currentIndex: 0,
+            score: 0,
+            history: JSON.parse(localStorage.getItem('eiken4_history')) || {},
+            saveData: JSON.parse(localStorage.getItem('eiken4_save')) || null
+        };
+
+        function render() {
+            const container = document.getElementById('screen-container');
+            container.innerHTML = '';
+            if (state.currentScreen === 'home') renderHome(container);
+            else if (state.currentScreen === 'detail') renderDetail(container);
+            else if (state.currentScreen === 'quiz') renderQuiz(container);
+        }
+
+        function renderHome(container) {
+            let html = `<div class="grid gap-4">`;
+            categories.forEach(cat => {
+                const count = state.history[cat.id] || 0;
+                const stars = "★".repeat(Math.min(count, 5));
+                const hasSave = state.saveData && state.saveData.catId === cat.id;
+                html += `
+                    <div class="card p-5 flex flex-col md:flex-row justify-between items-center transition-all hover:scale-[1.01]">
+                        <div class="mb-4 md:mb-0 text-center md:text-left">
+                            <h3 class="text-lg font-bold text-pink-600">${cat.name}</h3>
+                            <div class="text-yellow-500 font-bold text-xl">${stars}</div>
+                        </div>
+                        <div class="flex gap-2">
+                            ${hasSave ? `<button onclick="resumeQuiz(${cat.id})" class="btn-outline px-4 py-2 rounded-full text-sm font-bold">続きから</button>` : ''}
+                            <button onclick="showDetail(${cat.id})" class="btn-pink px-6 py-2 rounded-full font-bold shadow-md">学習する</button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            container.innerHTML = html;
+        }
+
+        function renderDetail(container) {
+            const cat = categories.find(c => c.id === state.currentCategoryId);
+            container.innerHTML = `
+                <div class="card p-8">
+                    <h2 class="text-2xl font-bold text-pink-600 mb-4">${cat.name}</h2>
+                    <div class="explanation-box p-6 rounded-xl mb-6 leading-relaxed text-gray-700">
+                        <p class="font-bold text-pink-500 mb-2">💡 このカテゴリーの学習ポイント</p>
+                        <p>${cat.detailDesc}</p>
+                    </div>
+                    <div class="flex flex-col gap-3">
+                        <button onclick="startQuiz(${cat.id})" class="btn-pink w-full py-4 rounded-full text-xl font-bold shadow-lg">問題をはじめる！</button>
+                        <button onclick="goHome()" class="text-gray-400 hover:text-pink-400 font-bold transition-colors text-center">メニューにもどる</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderQuiz(container) {
+            const q = questionsData[state.currentCategoryId][state.currentIndex];
+            container.innerHTML = `
+                <div class="card p-6 min-h-[420px] flex flex-col">
+                    <div class="flex justify-between items-center mb-6">
+                        <span class="bg-pink-100 text-pink-500 px-4 py-1 rounded-full text-sm font-bold">問 ${state.currentIndex + 1} / 30</span>
+                        <button onclick="pauseQuiz()" class="text-pink-300 hover:text-pink-500 font-bold text-sm">一時中断</button>
+                    </div>
+                    
+                    <div class="flex-grow flex flex-col justify-center mb-8 px-2">
+                        <p id="question-text" class="text-xl md:text-2xl font-bold text-center leading-loose mb-2">
+                            ${q.q.replace("( )", `<span class="border-b-4 border-pink-200 px-4 text-pink-600" id="blank">（　）</span>`)}
+                        </p>
+                    </div>
+
+                    <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6">
+                        ${q.options.map(opt => `
+                            <button onclick="checkAnswer('${opt.replace(/'/g, "\\'")}')" class="option-btn border-2 border-pink-50 p-4 rounded-2xl hover:bg-pink-50 hover:border-pink-200 transition-all font-bold text-lg">
+                                ${opt}
+                            </button>
+                        `).join('')}
+                    </div>
+
+                    <div id="feedback" class="hidden">
+                        <div id="result-text" class="text-2xl font-bold text-center mb-4"></div>
+                        <div class="explanation-box p-4 rounded-xl mb-6 text-sm">
+                            <p class="text-pink-500 font-bold">🌸 日本語では？</p>
+                            <p class="mb-3 text-gray-700 font-medium">${q.trans}</p>
+                            <p class="text-pink-500 font-bold">🌸 ここに注目！</p>
+                            <p class="text-gray-700">${q.hint}</p>
+                        </div>
+                        <button onclick="nextQuestion()" class="btn-pink w-full py-4 rounded-full font-bold shadow-md">次の問題へ ＞</button>
+                    </div>
+                </div>
+            `;
+        }
+
+        window.goHome = () => { state.currentScreen = 'home'; render(); };
+        window.showDetail = (id) => { state.currentCategoryId = id; state.currentScreen = 'detail'; render(); };
+        window.startQuiz = (id) => { state.currentCategoryId = id; state.currentIndex = 0; state.score = 0; state.currentScreen = 'quiz'; render(); };
+        window.resumeQuiz = (id) => {
+            if(state.saveData && state.saveData.catId === id) {
+                state.currentCategoryId = id;
+                state.currentIndex = state.saveData.index;
+                state.score = state.saveData.score;
+                state.currentScreen = 'quiz';
+                render();
+            }
+        };
+        window.pauseQuiz = () => {
+            state.saveData = { catId: state.currentCategoryId, index: state.currentIndex, score: state.score };
+            localStorage.setItem('eiken4_save', JSON.stringify(state.saveData));
+            state.currentScreen = 'home';
+            render();
+        };
+
+        window.checkAnswer = (selected) => {
+            const q = questionsData[state.currentCategoryId][state.currentIndex];
+            const isCorrect = selected === q.a;
+            document.querySelectorAll('.option-btn').forEach(btn => btn.disabled = true);
+            const blank = document.getElementById('blank');
+            blank.textContent = q.a;
+            blank.className = isCorrect ? "border-b-4 border-green-200 px-4 text-green-500" : "border-b-4 border-red-200 px-4 text-red-500";
+            const feedback = document.getElementById('feedback');
+            const resultText = document.getElementById('result-text');
+            feedback.classList.remove('hidden');
+            if (isCorrect) {
+                state.score++;
+                resultText.innerHTML = `<span class="correct">✨ 正解！ ✨</span>`;
+            } else {
+                resultText.innerHTML = `<span class="wrong">💦 不正解です 💦</span>`;
+            }
+            document.getElementById('options-grid').classList.add('opacity-40');
+        };
+
+        window.nextQuestion = () => {
+            state.currentIndex++;
+            if (state.currentIndex >= 30) finishQuiz();
+            else render();
+        };
+
+        function finishQuiz() {
+            const currentStars = state.history[state.currentCategoryId] || 0;
+            state.history[state.currentCategoryId] = currentStars + 1;
+            localStorage.setItem('eiken4_history', JSON.stringify(state.history));
+            if (state.saveData && state.saveData.catId === state.currentCategoryId) {
+                state.saveData = null;
+                localStorage.removeItem('eiken4_save');
+            }
+            const container = document.getElementById('screen-container');
+            container.innerHTML = `
+                <div class="card p-8 text-center">
+                    <h2 class="text-3xl font-bold text-pink-600 mb-4">🎉 おつかれさま！ 🎉</h2>
+                    <p class="text-xl mb-6">30問中 <span class="text-pink-500 font-extrabold">${state.score}問</span> 正解しました！</p>
+                    <div class="text-4xl text-yellow-500 mb-8 tracking-widest">
+                        ${"★".repeat(Math.min(state.history[state.currentCategoryId], 5))}
+                    </div>
+                    <button onclick="goHome()" class="btn-pink w-full py-4 rounded-full text-xl font-bold shadow-lg">メニューにもどる</button>
+                </div>
+            `;
+        }
+
+        window.onload = render;
+    </script>
+</body>
+</html>
